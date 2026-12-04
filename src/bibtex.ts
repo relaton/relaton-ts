@@ -4,6 +4,8 @@
 // form; organizations render verbatim.
 
 import type { RelatonItem } from "./index.js";
+import { fullTitleOf } from "./iso690_fields.js";
+import type { Rec } from "./citation/fields.js";
 
 type AnyRec = Record<string, any>;
 
@@ -80,7 +82,7 @@ export function toBibtex(item: RelatonItem): string {
   const entryType = TYPE_MAP[type] ?? "misc";
   const fields: [string, string][] = [];
 
-  const title = contentOf(rec.title);
+  const title = fullTitleOf(rec as Rec) || contentOf(rec.title);
   if (title) fields.push(["title", braced(title)]);
 
   const authors: string[] = [];
