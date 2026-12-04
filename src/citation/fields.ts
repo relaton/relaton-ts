@@ -13,7 +13,7 @@ import type { I18n } from "./i18n.js";
 
 export interface Rec {
   type?: string;
-  docidentifier?: { content?: unknown; type?: string; primary?: boolean }[];
+  docidentifier?: { content?: unknown; type?: string; primary?: boolean; scope?: string }[];
   title?: { content?: unknown; type?: string; language?: string }[];
   date?: { type?: string; at?: unknown; from?: unknown; to?: unknown; on?: unknown }[];
   contributor?: {
@@ -295,6 +295,18 @@ function yearOfDate(d: { at?: unknown; from?: unknown; to?: unknown; on?: unknow
   return raw.match(/\d{4}/)?.[0] ?? "";
 }
 
+function citedIdentifiers(rec: Rec): NonNullable<Rec["docidentifier"]> {
+  const candidates = asArray(rec.docidentifier).filter((d) =>
+    !INTERNAL_IDENTIFIER_TYPES.includes(d.type ?? "") &&
+    (d.scope ?? "") === "" &&
+    contentOf(d).trim() !== ""
+  );
+  if (rec.type !== "standard") return candidates;
+  const primary = candidates.filter((d) => d.primary === true);
+  if (primary.length > 0) return primary;
+  return candidates.slice(0, 1);
+}
+
 function buildFields(
   ctx: Ctx,
   disambiguator: string,
@@ -387,17 +399,12 @@ function buildFields(
     }
   }
 
-  const numerationText = contentOf(rec.docnumber);
+  const numerationText = rec.type === "standard" ? "" : contentOf(rec.docnumber);
   const numeration = numerationText === ""
     ? field(false, "")
     : field(true, `${i18n.label("report_no")} ${numerationText}`);
 
-  const identifiers = asArray(rec.docidentifier).filter((d) => {
-    const type = d.type ?? "";
-    if (INTERNAL_IDENTIFIER_TYPES.includes(type)) return false;
-    return contentOf(d).trim() !== "";
-  });
-  const identifierText = identifiers
+  const identifierText = citedIdentifiers(rec)
     .map((d) => {
       const content = contentOf(d);
       const kind = IDENTIFIER_KINDS[d.type ?? ""];
