@@ -92,6 +92,10 @@ export interface StyleInstance {
   family?: string;
   extends?: string;
   requires?: string[];
+  /** The citation-style language version the instance is written against
+   * (docs/citation-style.md, the Versioning section); undefined on the
+   * pre-versioning generation. */
+  language_version?: string;
   scheme?: Scheme;
   templates: TemplateMap;
   perType?: TypeTemplate[];
@@ -99,6 +103,10 @@ export interface StyleInstance {
   rules?: Record<string, string>;
   sortKey?: SortKey[];
 }
+
+/** The citation-style language version this engine speaks; an instance
+ * naming another one fails loudly at load, never mis-renders. */
+export const LANGUAGE_VERSION = "1.0";
 
 const FRESH_NAMEFORM: NameForm = {
   initials: false,
@@ -126,6 +134,7 @@ export class Style {
   rules: Record<string, string>;
   sortKey: SortKey[];
   requires: string[];
+  readonly languageVersion: string | undefined;
   private readonly instance: StyleInstance;
 
   constructor(instance: StyleInstance) {
@@ -139,6 +148,7 @@ export class Style {
     this.rules = instance.rules ?? {};
     this.sortKey = instance.sortKey ?? [];
     this.requires = instance.requires ?? [];
+    this.languageVersion = instance.language_version || undefined;
   }
 
   get extends(): string | undefined {
@@ -324,6 +334,12 @@ export class Style {
   static load(nameOrPath: string, seen: string[] = []): Style {
     const source = readStyleSource(nameOrPath);
     const style = new Style(parse(source) as StyleInstance);
+    if (style.languageVersion !== undefined && style.languageVersion !== LANGUAGE_VERSION) {
+      throw new Error(
+        `style ${JSON.stringify(style.name)} is written for citation-style ` +
+          `language ${style.languageVersion}; this engine speaks ${LANGUAGE_VERSION}`,
+      );
+    }
     const bases = style.extends?.trim() ? style.extends.split(/\s+/).filter(Boolean) : [];
     for (const baseName of bases) {
       if (seen.includes(baseName)) {

@@ -6,7 +6,7 @@ import { describe, expect, it, beforeAll } from "vitest";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Style, setStyleFileLoader } from "../src/citation/style.js";
+import { Style, LANGUAGE_VERSION, setStyleFileLoader } from "../src/citation/style.js";
 
 beforeAll(() => {
   setStyleFileLoader((path) => readFileSync(path, "utf8"));
@@ -29,6 +29,29 @@ describe("Style.load", () => {
 
   it("raises for an unknown style", () => {
     expect(() => Style.load("turbabian")).toThrow(/unknown style turbabian/);
+  });
+
+  it("rejects an instance written for a language version it does not speak", () => {
+    const path = writePack("future", `
+name: from-the-future
+language_version: "9.0"
+templates:
+  citation: "{{title}}"
+`);
+    expect(() => Style.load(path)).toThrow(
+      /is written for citation-style language 9\.0; this engine speaks 1\.0/,
+    );
+  });
+
+  it("loads an instance naming the language it speaks, and one naming none", () => {
+    const current = writePack("current", `
+name: of-this-language
+language_version: "${LANGUAGE_VERSION}"
+templates:
+  citation: "{{title}}"
+`);
+    expect(Style.load(current).languageVersion).toBe(LANGUAGE_VERSION);
+    expect(Style.load("author-date").languageVersion).toBeUndefined();
   });
 
   it("merges perType per (type, home) key, keeps the base's other patterns", () => {
