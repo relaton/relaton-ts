@@ -1,0 +1,132 @@
+{
+ "name": "store protocol canonical serialization vectors",
+ "description": "The canonical serialization and digest of the lutaml-store store protocol (Lutaml::Store::Protocol.canonical_bytes/.digest): a String is its bytes, nil is the empty string, a Hash/Array is compact JSON with keys sorted by code point, anything else its to_s. The digest is sha256:<hex> over the canonical bytes. Shared by the Ruby (relaton) and TypeScript (relaton-ts) usage libraries — a digest drift breaks every conditional read and sync decision.",
+ "vectors": [
+  {
+   "name": "string",
+   "value": "a",
+   "canonical": "a",
+   "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+  },
+  {
+   "name": "integer",
+   "value": 1,
+   "canonical": "1",
+   "digest": "sha256:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+  },
+  {
+   "name": "integer 42",
+   "value": 42,
+   "canonical": "42",
+   "digest": "sha256:73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+  },
+  {
+   "name": "negative integer",
+   "value": -3,
+   "canonical": "-3",
+   "digest": "sha256:615bdd17c2556f82f384392ea8557f8cc88b03501c759e23093ab0b2a9b5cd48"
+  },
+  {
+   "name": "boolean",
+   "value": true,
+   "canonical": "true",
+   "digest": "sha256:b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+  },
+  {
+   "name": "null",
+   "value": null,
+   "canonical": "",
+   "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "name": "array",
+   "value": [
+    1,
+    "two",
+    null,
+    true
+   ],
+   "canonical": "[1,\"two\",null,true]",
+   "digest": "sha256:7b8032fffebbc32932bc49ec84cf4527e973466f623f05770de7f39d2b66af65"
+  },
+  {
+   "name": "object key order",
+   "value": {
+    "b": 1,
+    "a": 2
+   },
+   "canonical": "{\"a\":2,\"b\":1}",
+   "digest": "sha256:d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772"
+  },
+  {
+   "name": "nested mixed",
+   "value": {
+    "z": [
+     1,
+     2,
+     {
+      "y": true,
+      "x": null
+     }
+    ],
+    "a": "x/y"
+   },
+   "canonical": "{\"a\":\"x/y\",\"z\":[1,2,{\"x\":null,\"y\":true}]}",
+   "digest": "sha256:8bbf42a243130e5e52796416594ac28d6b4b40db7fe21edfb953640db9f583eb"
+  },
+  {
+   "name": "document",
+   "value": {
+    "title": [
+     {
+      "content": "Metadata",
+      "language": [
+       "en"
+      ],
+      "type": "main"
+     }
+    ],
+    "docidentifier": [
+     {
+      "content": "ISO 19115-1:2014",
+      "primary": true,
+      "type": "ISO"
+     }
+    ],
+    "doctype": "standard",
+    "date": [
+     {
+      "at": "2014-01-01",
+      "type": "published"
+     }
+    ]
+   },
+   "canonical": "{\"date\":[{\"at\":\"2014-01-01\",\"type\":\"published\"}],\"docidentifier\":[{\"content\":\"ISO 19115-1:2014\",\"primary\":true,\"type\":\"ISO\"}],\"doctype\":\"standard\",\"title\":[{\"content\":\"Metadata\",\"language\":[\"en\"],\"type\":\"main\"}]}",
+   "digest": "sha256:3dba3853f6ffe3073756d116025e055df74a7bf90c9eb697b75c3f78c00b0470"
+  },
+  {
+   "name": "unicode and escapes",
+   "value": {
+    "t": "é \u0001\t\n\"\\"
+   },
+   "canonical": "{\"t\":\"é \\u0001\\t\\n\\\"\\\\\"}",
+   "digest": "sha256:04163d3350bd1febed8c5b4c1478cba27152248adf292caad09130d0f81c45e0"
+  },
+  {
+   "name": "deep nesting",
+   "value": {
+    "nested": {
+     "deep": {
+      "a": [
+       {
+        "k": "v"
+       }
+      ]
+     }
+    }
+   },
+   "canonical": "{\"nested\":{\"deep\":{\"a\":[{\"k\":\"v\"}]}}}",
+   "digest": "sha256:babef245dac56bff639cef90eb52a0ee95df8ccd86369b132910a75ff4dd484b"
+  }
+ ]
+}

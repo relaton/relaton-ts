@@ -71,3 +71,4 @@ export { toRis } from "./ris.js";
 export { toCslJson } from "./csl.js";
 export { toJsonLd } from "./jsonld.js";
 export { fetchEntry, fetchDocid, isResolvablePubid } from "./cite.js";
+export * from "./store/index.js";
