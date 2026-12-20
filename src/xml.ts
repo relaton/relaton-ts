@@ -21,6 +21,7 @@ const RENAMES: Record<string, string> = {
   uri: "source",
   on: "at",
   "schema-version": "schema_version",
+  formattedPlace: "formatted_place",
 };
 
 // Top-level keys of the BibItem/IetfItem schemas (strict mode rejects others).

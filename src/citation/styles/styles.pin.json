@@ -1,12 +1,12 @@
 {
   "sources": [
     {
-      "repo": "relaton/relaton",
-      "ref": "653b1fad2cabbaea47487b5520972c04ffde7618",
-      "path": "lib/relaton/render/iso690/styles",
-      "note": "the engine-format packs; the reference engine"
+      "repo": "relaton/relaton-models",
+      "ref": "02d03f6f3b5cf96f7e4e7a7abd206717c8843107",
+      "path": "citation/styles",
+      "note": "the canonical CitationStyle instances (the SSOT of the distribution law)"
     }
   ],
-  "fetched": "2026-11-24",
-  "note": "iso-690.yml stays a vendored executable port of the LML canonical (relaton-models citation/styles/): the canonical dropped surnameUpcase while the executable engines still render from it — consuming the LML instance today breaks the goldens. The LML-canonical-as-source switch is relaton-ts#30 step 2 (lutaml-model#1033)."
+  "fetched": "2026-12-21",
+  "note": "The canonical packs (relaton-models citation/styles), byte-identical to the relaton-render engine ports by relaton-models' pack_drift gate (relaton/relaton lib/relaton/render/iso690/styles)."
 }

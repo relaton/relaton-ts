@@ -7,6 +7,11 @@ export const BUNDLED_STYLE_SOURCES: Record<string, string> = {
 # (sentence case is the author's), and only book titles and journal
 # names carry italics. The reference list joins with a comma and ampersand.
 name: "APA (7th edition) references"
+language_version: "1.0"
+# A standard keeps this style's report form; the
+# designation-led standard kind is the ISO 690:2021 packs'
+types:
+  standard: report
 family: apa
 scheme:
   system: name-date
@@ -48,12 +53,13 @@ perType:
     template: "{{creator}} ({{date}}). {{title}}. {{series}} {{extent}}. {{location}}"
 `,
 
-  "author-date": `# ISO 690 name-and-date citation style, an instance of the relaton-models
-# CitationStyle model. Templates place the ISO 690 clause 7 data elements
-# ({{creator}}, {{title}}, ...) in each resource kind's clause 8 order; an
-# absent element takes its trailing punctuation with it. A new style is a
-# YAML instance — the engine holds no styles.
+  "author-date": `# ISO 690:2021 name-and-date citation style, an instance of the
+# relaton-models CitationStyle model. Templates place the clause 7 data
+# elements ({{creator}}, {{title}}, ...) in each resource kind's clause 8
+# order; an absent element takes its trailing punctuation with it. A new
+# style is a YAML instance — the engine holds no styles.
 name: "ISO 690 (name and date)"
+language_version: "1.0"
 scheme:
   system: name-date
   nameForm:
@@ -66,19 +72,75 @@ templates:
   titleOpen: "_"
   titleClose: "_"
   citation: "{{surname}}, {{date}}{{disambiguator}}"
-  reference: "{{creator}}. {{title}}. {{medium}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}."
+  reference: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
   name: "{{surname}}, {{givenNames}}"
 perType:
+  # 8.2 monographs
   - type: monograph
-    template: "{{creator}}. {{title}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}."
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.11.1 standards: the designation leads the title
+  - type: standard
+    template: "{{creator}}. {{title}}{{medium}}. {{status}}. {{edition}}. {{contributor}}. {{production}}, {{date}}. {{series}}. {{rights}}. {{extent}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.11 reports: the series follows the date, as the standard's own
+  # examples cite it; the numeration and the pages cited follow (7.9)
   - type: report
-    template: "{{creator}}. {{title}}. {{numeration}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}."
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{rights}}. {{extent}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.10 patents
   - type: patent
-    template: "{{creator}}. {{title}}. {{identifier}}. {{date}}."
+    template: "{{creator}}. {{title}}. {{contributor}}. {{identifier}}. {{date}}. {{location}}. {{relation}}. {{access}}."
+  # 8.4 an entire serial or an entire issue
   - type: continuing
-    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{production}}, {{date}}. {{numeration}}. {{identifier}}. {{location}}."
+    template: "{{title}}{{medium}}. {{edition}}. {{production}}, {{date}}. {{extent}}. {{rights}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.4 a component part within a serial
+  - type: serial_part
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{production}}, {{date}}. {{extent}}. {{rights}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.3 a component part of a monograph
+  - type: component_part
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{extent}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.14 web sites and their component parts
+  - type: webdoc
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{edition}}. {{contributor}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
   - type: online
-    template: "{{creator}}. {{title}}. {{date}}. {{identifier}}. {{location}}."
+    template: "{{creator}}. {{title}}. {{date}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.5 computer programs: the version, then the file size after the location
+  - type: program
+    inherit: true
+    template: "{{creator}}. {{title}}. {{edition}}. {{contributor}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{size}}. {{access}}. {{relation}}."
+    creatorFallback: publisher_name
+  # 8.6 cartographic materials
+  - type: cartographic
+    inherit: true
+    template: "{{creator}}. {{title}}. {{series}}. {{edition}}. {{contributor}}. {{production}}, {{date}}. {{size}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{access}}. {{relation}}."
+    creatorFallback: publisher_name
+  # 8.7 audiovisual, 8.9 music
+  - type: audiovisual
+    inherit: true
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  - type: music
+    inherit: true
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.8 art and graphic material: the medium and size follow the title
+  - type: graphic
+    inherit: true
+    template: "{{creator}}. {{title}}{{medium}}. {{size}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.12 unpublished and archival materials
+  - type: archival
+    inherit: true
+    template: "{{creator}}. {{title}}{{medium}}. {{production}}, {{date}}. {{identifier}}. {{location}}. {{relation}}."
+    creatorFallback: publisher_name
+  # 8.13 datasets: the host archive before the date, the file size last
+  - type: dataset
+    inherit: true
+    template: "{{creator}}. {{title}}. {{edition}}. {{medium}}. {{componentPart}}. {{date}}. {{rights}}. {{identifier}}. {{relation}}. {{location}}. {{size}}."
+    creatorFallback: publisher_name
+  # 8.15 social media posts: the service after the message, then the medium
+  - type: social
+    inherit: true
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{date}}. {{contributor}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.16 unpublished works: the resource type, the host archive
+  - type: unpublished
+    inherit: true
+    template: "{{creator}}. {{title}}{{medium}}. {{contributor}}. {{date}}. {{componentPart}}. {{identifier}}. {{location}}. {{access}}. {{relation}}."
 `,
 
   "chicago": `# Chicago Manual of Style (17th ed.), bibliography forms: the notes
@@ -87,6 +149,11 @@ perType:
 # quotation marks, book titles are set in italics, and production runs
 # "Place: Publisher".
 name: "Chicago Manual of Style (bibliography)"
+language_version: "1.0"
+# A standard keeps this style's report form; the
+# designation-led standard kind is the ISO 690:2021 packs'
+types:
+  standard: report
 family: chicago
 requires:
   - extent_units
@@ -138,6 +205,11 @@ perType:
 # Chicago-derived forms, with only the first author name inverting and
 # the in-text citation carrying the designation and the [B#] number.
 name: "IEEE-SA standards bibliography"
+language_version: "1.0"
+# A standard keeps this style's report form; the
+# designation-led standard kind is the ISO 690:2021 packs'
+types:
+  standard: report
 family: ieee-sa
 scheme:
   system: designation
@@ -179,69 +251,105 @@ perType:
     template: "{{creator}}, {{title}} {{series}}, {{extent}}, {{date}}."
 `,
 
-  "iso-690": `# ISO 690 name-and-date citation style, expressed as data over the Relaton
-# models (the CitationStyle LML). This file is the canonical instance: the
-# relaton-render engine's styles/author-date.yml is its executable port and
-# relaton-ts consumes the same shape. Slots are the resolved ISO 690 data
-# element names (creator, title, edition, medium, series, production, date,
-# numeration, componentPart, identifier, location) plus the name-form fields
-# (surname, givenNames) and disambiguator. Title emphasis is style data
-# (titleOpen/titleClose), not engine constants. perType selects on the
-# ISO 690 clause 8 resource kinds (TemplateType); the engine maps a
-# bibliographic item's wire type value to its kind.
-class: CitationStyle
+  "iso-690": `# ISO 690:2021 name-and-date citation style, an instance of the
+# relaton-models CitationStyle model. Templates place the clause 7 data
+# elements ({{creator}}, {{title}}, ...) in each resource kind's clause 8
+# order; an absent element takes its trailing punctuation with it. A new
+# style is a YAML instance — the engine holds no styles.
 name: "ISO 690 (name and date)"
+language_version: "1.0"
 scheme:
-  class: CitationScheme
   system: name-date
-  disambiguation:
-    class: DisambiguationRules
-    yearSuffix: a
-    suffixSeparator: ""
-    truncateNamesTo: 3
   nameForm:
-    class: NameFormRules
     initials: false
     givenNameFirst: false
-    surnameUpcase: true
+    # ISO 690 marks an editor list's role ("(éd.)") also when the list
+    # holds a single editor; flavors opt out per their own style
+    loneEditorMarked: true
 templates:
-  class: TemplateMap
   titleOpen: "_"
   titleClose: "_"
   citation: "{{surname}}, {{date}}{{disambiguator}}"
-  reference: "{{creator}}. {{title}}. {{medium}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}."
+  reference: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
   name: "{{surname}}, {{givenNames}}"
-  series: "{{seriesTitle}}, {{seriesNumber}}"
 perType:
-  - class: TypeTemplate
-    type: monograph
-    template: "{{creator}}. {{title}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}."
-  - class: TypeTemplate
-    type: component_part
-    template: "{{creator}}. {{title}}. {{componentPart}}. {{edition}}. {{production}}, {{date}}. {{identifier}}. {{location}}."
-  - class: TypeTemplate
-    type: continuing
-    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{production}}, {{date}}. {{numeration}}. {{identifier}}. {{location}}."
-  - class: TypeTemplate
-    type: patent
-    template: "{{creator}}. {{title}}. {{identifier}}. {{date}}."
-  - class: TypeTemplate
-    type: report
-    template: "{{creator}}. {{title}}. {{numeration}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}."
-  - class: TypeTemplate
-    type: online
-    template: "{{creator}}. {{title}}. {{date}}. {{identifier}}. {{location}}."
-sortKey:
-  - class: SortRule
-    attribute: creator
-  - class: SortRule
-    attribute: date
+  # 8.2 monographs
+  - type: monograph
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.11.1 standards: the designation leads the title
+  - type: standard
+    template: "{{creator}}. {{title}}{{medium}}. {{status}}. {{edition}}. {{contributor}}. {{production}}, {{date}}. {{series}}. {{rights}}. {{extent}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.11 reports: the series follows the date, as the standard's own
+  # examples cite it; the numeration and the pages cited follow (7.9)
+  - type: report
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{rights}}. {{extent}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.10 patents
+  - type: patent
+    template: "{{creator}}. {{title}}. {{contributor}}. {{identifier}}. {{date}}. {{location}}. {{relation}}. {{access}}."
+  # 8.4 an entire serial or an entire issue
+  - type: continuing
+    template: "{{title}}{{medium}}. {{edition}}. {{production}}, {{date}}. {{extent}}. {{rights}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.4 a component part within a serial
+  - type: serial_part
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{production}}, {{date}}. {{extent}}. {{rights}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.3 a component part of a monograph
+  - type: component_part
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{extent}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.14 web sites and their component parts
+  - type: webdoc
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{edition}}. {{contributor}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  - type: online
+    template: "{{creator}}. {{title}}. {{date}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.5 computer programs: the version, then the file size after the location
+  - type: program
+    inherit: true
+    template: "{{creator}}. {{title}}. {{edition}}. {{contributor}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{size}}. {{access}}. {{relation}}."
+    creatorFallback: publisher_name
+  # 8.6 cartographic materials
+  - type: cartographic
+    inherit: true
+    template: "{{creator}}. {{title}}. {{series}}. {{edition}}. {{contributor}}. {{production}}, {{date}}. {{size}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{access}}. {{relation}}."
+    creatorFallback: publisher_name
+  # 8.7 audiovisual, 8.9 music
+  - type: audiovisual
+    inherit: true
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  - type: music
+    inherit: true
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.8 art and graphic material: the medium and size follow the title
+  - type: graphic
+    inherit: true
+    template: "{{creator}}. {{title}}{{medium}}. {{size}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.12 unpublished and archival materials
+  - type: archival
+    inherit: true
+    template: "{{creator}}. {{title}}{{medium}}. {{production}}, {{date}}. {{identifier}}. {{location}}. {{relation}}."
+    creatorFallback: publisher_name
+  # 8.13 datasets: the host archive before the date, the file size last
+  - type: dataset
+    inherit: true
+    template: "{{creator}}. {{title}}. {{edition}}. {{medium}}. {{componentPart}}. {{date}}. {{rights}}. {{identifier}}. {{relation}}. {{location}}. {{size}}."
+    creatorFallback: publisher_name
+  # 8.15 social media posts: the service after the message, then the medium
+  - type: social
+    inherit: true
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{date}}. {{contributor}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
+  # 8.16 unpublished works: the resource type, the host archive
+  - type: unpublished
+    inherit: true
+    template: "{{creator}}. {{title}}{{medium}}. {{contributor}}. {{date}}. {{componentPart}}. {{identifier}}. {{location}}. {{access}}. {{relation}}."
 `,
 
   "jis-en": `# The metanorma-jis CitationStyle instance, English forms
 # (relaton-render 3.0.0.pre Iso690 engine): the ISO 690 order with the
 # Latin punctuation of the en language pack.
 name: "ISO 690 (metanorma-jis flavour, en)"
+language_version: "1.0"
+# A standard keeps this style's report form; the
+# designation-led standard kind is the ISO 690:2021 packs'
+types:
+  standard: report
 scheme:
   system: name-date
   shortFromReference: false
@@ -326,8 +434,18 @@ perType:
 
   "jis-ja": `# The metanorma-jis CitationStyle instance, Japanese forms
 # (relaton-render 3.0.0.pre Iso690 engine): the ISO 690 order with the
-# Latin punctuation of the en language pack.
+# Japanese punctuation of the ja language pack, which is JIS Z 8301:2019's
+# (the 読点 ，U+FF0C, the 句点 。U+3002, the range ～U+FF5E). A template
+# carries its own punctuation, and every character it carries is the
+# profile's byte: no ASCII space stands beside a fullwidth separator. A
+# separator the engine joins with (a name list's, a locality group's)
+# comes from the pack, never from the rules.
 name: "ISO 690 (metanorma-jis flavour, ja)"
+language_version: "1.0"
+# A standard keeps this style's report form; the
+# designation-led standard kind is the ISO 690:2021 packs'
+types:
+  standard: report
 scheme:
   system: name-date
   shortFromReference: false
@@ -342,11 +460,19 @@ scheme:
     completenameUpcase: false
     orgUpcase: false
     editorsMarked: false
+    cjkNameJoin: "　"
   locale:
     labels:
       "and": ""
       oxford_comma: ""
       series_no: ""
+    punct:
+      # The entry-final period of a reference in this style is the 句点,
+      # as its templates end their sentences with it
+      biblio-terminator: "。"
+      # The pairs nest in the JIS order: a group inside another group
+      # renders the next pair (（） at the first level, ［］ inside it)
+      nesting: ["open-paren", "open-square", "open-tortoise"]
 rules:
   component_part: jis_component_part
   series: jis_series
@@ -357,47 +483,47 @@ templates:
   identifierMode: first
   citation: "{{surname}} {{date}}"
   uri: "<span class='biburl'><fmt-link target='{{uri}}'>{{uri}}</fmt-link></span>"
-  reference: "{{creator}}{{role}}。 {{title}}。 {{edition}}。（{{series}}）。 {{production}}。 {{date}}。 {{size}}"
+  reference: "{{creator}}{{role}}。{{title}}。{{edition}}。（{{series}}）。{{production}}。{{date}}。{{size}}"
   name: "{{surname}} {{givenNames}}"
 perType:
   - type: report
     home: true
-    short: "<span class='stddocTitle'>{{title}}</span>、 {{extent}}"
+    short: "<span class='stddocTitle'>{{title}}</span>，{{extent}}"
     template: "{{title}}"
     title: "<span class='stddocTitle'>{{title}}</span>"
   - type: report
     fallbacks:
       date: "日付なし"
-    template: "{{creator}}。 {{title}}{{edition}}{{authorizer}}{{production}}。 {{location}}"
-    authorizer: "。 {{authorizer}}"
-    production: "、{{production}}"
-    short: "{{creator}}。 <span class='stddocTitle'>{{title}}</span>。 {{edition}}。 {{production}}"
+    template: "{{creator}}。{{title}}{{edition}}{{authorizer}}{{production}}。{{location}}"
+    authorizer: "。{{authorizer}}"
+    production: "，{{production}}"
+    short: "{{creator}}。<span class='stddocTitle'>{{title}}</span>。{{edition}}。{{production}}"
     title: "<span class='stddocTitle'>{{title}}</span>"
   - type: monograph
     noPlace: true
     fallbacks:
       date: "日付なし"
-    template: "{{creator}}{{role}} {{title}}。 {{edition}}。（{{series}}）。 {{production}}。 {{date}}。 {{size}}。 {{location}}"
+    template: "{{creator}}{{role}}{{title}}。{{edition}}。（{{series}}）。{{production}}。{{date}}。{{size}}。{{location}}"
     title: "_{{title}}_"
   - type: continuing
-    template: "{{title}}。 {{date}}"
+    template: "{{title}}。{{date}}"
   - type: online
     fallbacks:
       date: "日付なし"
-    template: "{{creator}}。 {{title}}。 {{production}}。 {{date}}。 {{location}}"
+    template: "{{creator}}。{{title}}。{{production}}。{{date}}。{{location}}"
   - type: webdoc
     fallbacks:
       date: "日付なし"
-    template: "{{creator}}。 {{title}}。 {{production}}。 {{date}}。 {{location}}"
+    template: "{{creator}}。{{title}}。{{production}}。{{date}}。{{location}}"
   - type: component_part
     noPlace: true
-    template: "{{creator}}{{role}}。 {{title}}。 {{componentpart}}。 {{edition}}。（{{series}}）。 {{production}}。 {{date}}。 {{extent}}。 {{location}}"
+    template: "{{creator}}{{role}}。{{title}}。{{componentpart}}。{{edition}}。（{{series}}）。{{production}}。{{date}}。{{extent}}。{{location}}"
   - type: serial_part
-    template: "{{creator}}{{role}}。 {{title}}。 {{series}}。 {{date}}、{{extent}}。 {{location}}"
-    series: "{{seriestitle}} （{{seriesrun}}）"
+    template: "{{creator}}{{role}}。{{title}}。{{series}}。{{date}}，{{extent}}。{{location}}"
+    series: "{{seriestitle}}（{{seriesrun}}）"
   - type: article
-    template: "{{creator}}{{role}}。 {{title}}。 {{series}}。 {{date}}、{{extent}}"
-    series: "{{seriestitle}} （{{seriesrun}}）"
+    template: "{{creator}}{{role}}。{{title}}。{{series}}。{{date}}，{{extent}}"
+    series: "{{seriestitle}}（{{seriesrun}}）"
 `,
 
   "lncs": `# Springer LNCS citation style, an instance of the relaton-models
@@ -408,6 +534,11 @@ perType:
 # standard with no personal authors leads with the publisher's
 # abbreviation.
 name: "Springer LNCS"
+language_version: "1.0"
+# A standard keeps this style's report form; the
+# designation-led standard kind is the ISO 690:2021 packs'
+types:
+  standard: report
 family: lncs
 requires:
   - production_order
@@ -463,6 +594,11 @@ perType:
 # closes the entry before the extent. The in-text citation carries the
 # author alone - MLA has no date in the parenthesis.
 name: "MLA (9th edition) Works Cited"
+language_version: "1.0"
+# A standard keeps this style's report form; the
+# designation-led standard kind is the ISO 690:2021 packs'
+types:
+  standard: report
 family: mla
 requires:
   - extent_units

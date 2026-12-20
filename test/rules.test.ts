@@ -69,7 +69,7 @@ describe("the rules registry", () => {
       title: [{ content: "PAS 9017" }],
       docidentifier: [{ type: "BSI", content: "PAS 9017" }],
       status: { stage: { content: "Recommendation" } },
-    }, { status: "status_bare" }, "{{identifier}}. {{status}}.");
+    }, { status: "status_bare" }, "{{designation}}. {{status}}.");
     expect(out).toContain("PAS 9017. Recommendation.");
   });
 
