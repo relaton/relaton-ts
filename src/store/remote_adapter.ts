@@ -51,6 +51,8 @@ export interface KeyDigest {
 
 const RETRYABLE = new Set([429, 503]);
 const MAX_RETRY_WAIT = 5;
+/** The API's page-size cap for /v3/store/keys. */
+const KEY_PAGE_MAX = 10_000;
 
 export class RemoteAdapter {
   readonly base: string;
@@ -165,16 +167,20 @@ export class RemoteAdapter {
     return (await this.state()).head_seq;
   }
 
-  /** The key listing with digests, across pages. */
+  /**
+   * The key listing with digests, across pages. The page size is the API's
+   * maximum (10,000 keys) — the first-adopt walk of the corpus is ~100
+   * requests instead of ~1,000.
+   */
   async keyDigests(flavor?: string): Promise<KeyDigest[]> {
     const out: KeyDigest[] = [];
     let cursor: string | null = null;
     for (;;) {
-      const params = new URLSearchParams();
+      const params = new URLSearchParams({ limit: String(KEY_PAGE_MAX) });
       if (cursor) params.set("cursor", cursor);
       if (flavor) params.set("flavor", flavor);
       const qs = params.toString();
-      const res = await this.request("GET", `/v3/store/keys${qs ? `?${qs}` : ""}`);
+      const res = await this.request("GET", `/v3/store/keys?${qs}`);
       await this.check(res);
       const page = (await res.json()) as { items?: KeyDigest[]; next_cursor?: string | null };
       out.push(...(page.items ?? []));

@@ -57,7 +57,7 @@ export function storeServer(store: ProtocolStore, opts: StoreServerOptions = {})
     }
 
     if (path === "/v3/store/keys" && method === "GET") {
-      const limit = Number(url.searchParams.get("limit") ?? String(keyPageSize));
+      const limit = Math.min(keyPageSize, Number(url.searchParams.get("limit") ?? String(keyPageSize)));
       const cursor = url.searchParams.get("cursor") ?? "";
       const items = store
         .keys()
