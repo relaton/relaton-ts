@@ -9,21 +9,60 @@
 
 import { parse } from "yaml";
 import { Template, field, type Field } from "./template.js";
-import { kindFor } from "./kinds.js";
+import { kindFor, mappedKind } from "./kinds.js";
 import { BUNDLED_STYLE_SOURCES } from "./styles.generated.js";
 
 export interface NameForm {
   initials?: boolean;
   givenNameFirst?: boolean;
-  surnameUpcase?: boolean;
+  rolePlacement?: string;
+  completenameUpcase?: boolean;
   invertedAll?: boolean;
-  editorsMarked?: boolean;
+  listStyle?: string;
+  orgUpcase?: boolean;
+  creatorFallback?: string;
+  loneEditorMarked?: boolean;
+  initialsPeriod?: boolean;
+  surnameUpcase?: boolean;
+  initialsSeparator?: string;
+  subsequentInitials?: boolean;
+  subsequentSurnameUpcase?: boolean;
   etalCount?: number;
   etalDisplay?: number;
   inTextEtalCount?: number;
   inTextEtalDisplay?: number;
+  editorsMarked?: boolean;
+  cjkNameJoin?: string;
+  cjkInitials?: boolean;
   [key: string]: unknown;
 }
+
+/** The NameFormRules model defaults (relaton-models NameFormRules), as
+ * the Ruby engine reads them: a cited name upcases its surname and an
+ * organization its name, editors are marked, initials keep their periods. */
+const NAMEFORM_DEFAULTS: Record<string, unknown> = {
+  initials: false,
+  givenNameFirst: false,
+  rolePlacement: "glue",
+  completenameUpcase: false,
+  invertedAll: false,
+  listStyle: "",
+  orgUpcase: true,
+  creatorFallback: undefined,
+  loneEditorMarked: false,
+  initialsPeriod: true,
+  surnameUpcase: true,
+  initialsSeparator: " ",
+  subsequentInitials: false,
+  subsequentSurnameUpcase: true,
+  etalCount: 0,
+  etalDisplay: 0,
+  inTextEtalCount: 0,
+  inTextEtalDisplay: 1,
+  editorsMarked: true,
+  cjkNameJoin: "",
+  cjkInitials: false,
+};
 
 /** Localized strings: named connectives plus arbitrary label overrides. */
 export interface Locale {
@@ -52,9 +91,13 @@ export interface TemplateMap {
   titleOpen?: string;
   titleClose?: string;
   citation: string;
-  reference: string;
+  reference?: string;
   name?: string;
   series?: string;
+  uri?: string;
+  creators?: string;
+  uriShort?: string;
+  identifierMode?: string;
 }
 
 export interface TypeTemplate {
@@ -70,6 +113,11 @@ export interface TypeTemplate {
   series?: string;
   production?: string;
   authorizer?: string;
+  /** the creator a kind takes when the record names none
+   * (publisher_name | publisher_abbrev) */
+  creatorFallback?: string;
+  /** a kind every pack renders whether or not it declares it */
+  inherit?: boolean;
 }
 
 export interface SortKey {
@@ -108,20 +156,18 @@ export interface StyleInstance {
  * naming another one fails loudly at load, never mis-renders. */
 export const LANGUAGE_VERSION = "1.0";
 
-const FRESH_NAMEFORM: NameForm = {
-  initials: false,
-  givenNameFirst: false,
-  surnameUpcase: false,
-  invertedAll: false,
-  editorsMarked: false,
-};
-const FRESH_TEMPLATES: Partial<TemplateMap> = {
+// The TemplateMap model defaults (relaton-models TemplateMap). `reference`
+// has no default: an absent reference template means "no template".
+const TEMPLATE_DEFAULTS: Record<string, unknown> = {
   titleOpen: "_",
   titleClose: "_",
-  citation: "",
-  reference: "",
-  name: "",
+  citation: "{{surname}}, {{date}}",
+  name: "{{surname}}, {{givenNames}}",
   series: "",
+  uri: "",
+  creators: "",
+  uriShort: "",
+  identifierMode: "all",
 };
 
 export class Style {
@@ -155,11 +201,18 @@ export class Style {
     return this.instance.extends;
   }
 
-  /** The pack taxonomy first (declared aliases and fallthroughs),
-   * then the Kinds table, whose report kind is the fallback. */
+  /** The ISO 690 kind of an item: the style's declared kind for the
+   * type (mapped through the vocabulary where the declaration is a wire
+   * type), then the vocabulary's mapping, then the declared default
+   * kind, then the report fallback. */
   kindFor(type: string | undefined): string {
-    const t = this.types[type ?? ""];
-    return t ?? kindFor(type);
+    const declared = this.types[type ?? ""];
+    if (declared !== undefined && declared !== "") {
+      return mappedKind(declared) ? kindFor(declared) : declared;
+    }
+    if (mappedKind(type)) return kindFor(type);
+    const fallback = this.scheme.defaultKind ?? "";
+    return fallback === "" ? kindFor(type) : fallback;
   }
 
   /** Per-type selection on the clause 8 kind; home variants split the
@@ -189,17 +242,13 @@ export class Style {
     return declared?.title;
   }
 
-  private typeTemplateFor(kind: string, home?: boolean): TypeTemplate | undefined {
-    const candidates = this.perType.filter((t) => t.type === kind);
-    // an external item never takes the home pattern: with home
-    // variants present, home === false selects the external entry;
-    // an undefined home falls back to the first entry of the kind
-    if (candidates.length > 1 && home === true) {
-      return candidates.find((t) => t.home ?? false);
-    }
-    if (candidates.length > 1 && home === false) {
-      const external = candidates.find((t) => !(t.home ?? false));
-      if (external) return external;
+  typeTemplateFor(kind: string, home?: boolean): TypeTemplate | undefined {
+    let candidates = this.perType.filter((t) => t.type === kind);
+    // an external item never takes the home pattern: with home variants
+    // present, a stated home selects the matching entry; an undefined
+    // home falls back to the first entry of the kind
+    if (candidates.length > 1 && home !== undefined) {
+      candidates = candidates.filter((t) => (t.home ?? false) === home);
     }
     return candidates[0];
   }
@@ -213,7 +262,7 @@ export class Style {
   }
 
   get nameForm(): NameForm {
-    return this.scheme.nameForm ?? {};
+    return { ...NAMEFORM_DEFAULTS, ...(this.scheme.nameForm ?? {}) } as NameForm;
   }
 
   /** The named attributes' label map alone: a delta's named attribute
@@ -276,13 +325,15 @@ export class Style {
     scheme.defaultKind = scheme.defaultKind || bs.defaultKind;
 
     // nameForm: a knob at the model default counts as unset: it inherits
-    const nf = (scheme.nameForm = { ...(bs.nameForm ?? {}), ...(scheme.nameForm ?? {}) });
-    for (const key of Object.keys(FRESH_NAMEFORM)) {
-      if ((nf[key] ?? false) === (FRESH_NAMEFORM as Record<string, unknown>)[key] &&
-        (bs.nameForm?.[key] ?? false) !== (FRESH_NAMEFORM as Record<string, unknown>)[key]) {
-        nf[key] = bs.nameForm?.[key];
+    const baseNf: Record<string, unknown> = { ...NAMEFORM_DEFAULTS, ...(bs.nameForm ?? {}) };
+    const nf: Record<string, unknown> = { ...NAMEFORM_DEFAULTS, ...(scheme.nameForm ?? {}) };
+    for (const key of Object.keys(NAMEFORM_DEFAULTS)) {
+      if (nf[key] === NAMEFORM_DEFAULTS[key] &&
+        baseNf[key] !== NAMEFORM_DEFAULTS[key]) {
+        nf[key] = baseNf[key];
       }
     }
+    scheme.nameForm = nf as NameForm;
 
     // locale: named attributes inherit when unset; the labels hash wins
     // per key over the base's label map, and the delta's named
@@ -310,13 +361,15 @@ export class Style {
     locale.punct = { ...(bl.punct ?? {}), ...(locale.punct ?? {}) };
 
     // templates: inherit when the delta's is at the model default
-    const templates = this.templates;
-    for (const key of Object.keys(FRESH_TEMPLATES) as (keyof TemplateMap)[]) {
-      const fresh = FRESH_TEMPLATES[key];
-      const baseVal = base.templates[key];
-      if ((templates[key] ?? fresh) === fresh &&
-        (baseVal ?? fresh) !== fresh && baseVal !== undefined) {
-        templates[key] = baseVal;
+    const tpl = this.templates as Record<string, unknown>;
+    const baseTpl = base.templates as Record<string, unknown>;
+    const keys = new Set([...Object.keys(TEMPLATE_DEFAULTS), "reference"]);
+    for (const key of keys) {
+      const fresh = TEMPLATE_DEFAULTS[key];
+      const val = tpl[key] ?? fresh;
+      const baseVal = baseTpl[key];
+      if (val === fresh && baseVal !== fresh && baseVal !== undefined) {
+        tpl[key] = baseVal;
       }
     }
 

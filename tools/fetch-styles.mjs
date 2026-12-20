@@ -1,17 +1,13 @@
-// Refreshes the vendored style packs from the canonical locations pinned
-// in src/citation/styles/styles.pin.json, then regenerates the bundle.
-// Two sources, per the SSOT distribution law:
-//   - relaton/relaton lib/relaton/render/iso690/styles/ — the eight
-//     engine-format packs (the reference engine; carries the approved
-//     reconciliation, relaton#575; consumed by name from metanorma-jis#551)
+// Refreshes the vendored style packs from the canonical CitationStyle
+// instances pinned in src/citation/styles/styles.pin.json, then
+// regenerates the bundle. One source, per the SSOT distribution law:
 //   - relaton/relaton-models citation/styles/ — the canonical LML
-//     instances (iso-690)
+//     instances; relaton-models' pack_drift gate keeps the engine ports
+//     (relaton/relaton lib/relaton/render/iso690/styles/) byte-identical.
 // This is a deliberate update command (`npm run update-styles`), not part
 // of `npm run build`: builds stay hermetic and read the committed copies.
 // The pins move only when a pack actually changes upstream, and each move
-// is a reviewed commit. The final state replaces this vendoring with
-// generated realizations from the LML declaration (relaton-ts#30 step 2),
-// gated on lutaml-model#1033's declaration export.
+// is a reviewed commit.
 import { writeFileSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -50,8 +50,14 @@ language_version: "${LANGUAGE_VERSION}"
 templates:
   citation: "{{title}}"
 `);
+    const unversioned = writePack("unversioned", `
+name: pre-versioning
+templates:
+  citation: "{{title}}"
+`);
     expect(Style.load(current).languageVersion).toBe(LANGUAGE_VERSION);
-    expect(Style.load("author-date").languageVersion).toBeUndefined();
+    expect(Style.load(unversioned).languageVersion).toBeUndefined();
+    expect(Style.load("author-date").languageVersion).toBe(LANGUAGE_VERSION);
   });
 
   it("merges perType per (type, home) key, keeps the base's other patterns", () => {

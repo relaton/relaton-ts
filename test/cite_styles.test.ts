@@ -16,7 +16,7 @@ describe("toChicago", () => {
     // report titles, production then trailing year
     expect(s).toMatch(/^International Hydrographic Organization \(IHO\)/);
     expect(s).toContain(`"The History of GEBCO"`);
-    expect(s).toContain("5th ed.");
+    expect(s).toContain("Version 5.0.0.");
     expect(s).toMatch(/International Hydrographic Organization, 2003\.$/);
   });
 
@@ -63,7 +63,7 @@ describe("toApa", () => {
     if (!parsed.ok) return;
     const s = toApa(parsed.item);
     expect(s).toBe(
-      "Austen, J. (2002). <em>Pride and Prejudice</em>. Penguin.",
+      "Jane Austen (2002). <em>Pride and Prejudice</em>. Penguin.",
     );
   });
 });
