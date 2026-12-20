@@ -205,12 +205,19 @@ function readJournalFile(path: string): JournalEntry[] {
     .map((line) => JSON.parse(line) as JournalEntry);
 }
 
+/** Strip trailing "/" characters (a linear scan — no backtracking regex). */
+export function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end -= 1;
+  return value.slice(0, end);
+}
+
 /** The filesystem adapter: each key's JSON value at objects/<encoded key>.json. */
 export class FileSystemAdapter implements KVAdapter {
   readonly root: string;
 
   constructor(root: string) {
-    this.root = root.replace(/\/+$/, "");
+    this.root = stripTrailingSlashes(root);
     mkdirSync(join(this.root, "objects"), { recursive: true });
   }
 

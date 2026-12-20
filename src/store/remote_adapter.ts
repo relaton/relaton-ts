@@ -16,7 +16,7 @@
  *   state() / generation()     GET  /v3/store/generation -> {generation, head_seq}
  *   keyDigests() / keys()      GET  /v3/store/keys
  */
-import { ConflictError, digestOf, type JournalEntry } from "./protocol.js";
+import { ConflictError, digestOf, stripTrailingSlashes, type JournalEntry } from "./protocol.js";
 
 export class RemoteStoreError extends Error {
   readonly status: number;
@@ -59,7 +59,7 @@ export class RemoteAdapter {
   private readonly maxRetries: number;
 
   constructor(opts: RemoteAdapterOptions = {}) {
-    this.base = (opts.base ?? "https://api.relaton.org").replace(/\/+$/, "");
+    this.base = stripTrailingSlashes(opts.base ?? "https://api.relaton.org");
     this.token = opts.token;
     this.fetchImpl = opts.fetchImpl ?? fetch;
     this.maxRetries = opts.maxRetries ?? 2;
